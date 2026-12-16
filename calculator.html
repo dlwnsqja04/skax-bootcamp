@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>계산기</title>
+<meta name="claude:search" content="간단한 사칙연산 계산기. 버튼이나 키보드로 숫자와 연산자를 입력하고 결과를 확인하며, 최근 계산 기록을 볼 수 있다. 코발트 블루 상단 띠와 큰 숫자 디스플레이, 둥근 버튼 키패드로 된 전자계산기 모양이다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2ff,#0a0d18);--ink:light-dark(#0b0b0f,#eef0f8);--card:light-dark(#fff,#141a2e);--key:light-dark(#f3f5fb,#1c2440);--op:light-dark(#dfe6ff,#1e2c66);--acc:#1240e0;--mut:light-dark(#5a6178,#9aa3c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{background:var(--acc);color:#fff;padding:14px 20px}
+header h1{margin:0 auto;max-width:860px;font:600 32px/1.05 "Space Grotesk",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}}
+.calc{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(18,64,224,.15)}
+.disp{text-align:right;padding:8px 6px 16px;font-family:"Space Grotesk",sans-serif}
+#expr{color:var(--mut);font-size:16px;min-height:24px;overflow-wrap:anywhere}
+#out{font-size:48px;font-weight:600;line-height:1.1;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+button{font:500 22px "Space Grotesk",sans-serif;height:64px;border:0;border-radius:14px;background:var(--key);color:var(--ink);cursor:pointer;transition:transform .05s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.op{background:var(--op);color:light-dark(var(--acc),#c9d5ff)}
+button.fn{color:var(--mut)}
+button.eq{background:var(--acc);color:#fff}
+.zero{grid-column:span 2}
+aside h2{margin:0 0 8px;font:600 20px "Space Grotesk",sans-serif}
+#hist{list-style:none;margin:0;padding:0}
+#hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid light-dark(#d6ddf5,#232c4d);cursor:pointer}
+#hist li span:first-child{color:var(--mut);overflow-wrap:anywhere}
+#hist li b{font-family:"Space Grotesk",sans-serif}
+.empty{color:var(--mut)}
+#clr{height:auto;font-size:14px;padding:8px 12px;margin-top:12px;font-family:Inter,sans-serif}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>계산기</h1></header>
+<main>
+<div class="calc">
+  <div class="disp"><div id="expr"></div><div id="out">0</div></div>
+  <div class="keys" id="keys"></div>
+</div>
+<aside>
+  <h2>계산 기록</h2>
+  <ul id="hist"></ul>
+  <button id="clr" class="fn">기록 지우기</button>
+</aside>
+</main>
+<script>
+{
+const K=[['AC','fn'],['⌫','fn'],['%','fn'],['÷','op'],['7'],['8'],['9'],['×','op'],['4'],['5'],['6'],['−','op'],['1'],['2'],['3'],['+','op'],['±','fn'],['0'],['.'],['=','eq']];
+const $=id=>document.getElementById(id);
+$('keys').innerHTML=K.map(([k,c=''])=>`<button class="${c}" data-k="${k}">${k}</button>`).join('');
+let expr='',cur='0',fresh=false,hist=[];
+try{hist=JSON.parse(localStorage.getItem('calc-hist')||'[]')}catch(e){}
+const fmt=n=>{if(!isFinite(n))return '오류';const r=+n.toPrecision(12);return Math.abs(r)>=1e12?r.toExponential(6):r.toLocaleString('ko-KR',{maximumFractionDigits:10})};
+const pretty=s=>s.replace(/[*/]|(?<=\d)-/g,m=>({'*':' × ','/':' ÷ ','-':' − '})[m]).replace(/\+/g,' + ');
+const showCur=c=>{if(c=='오류'||c.includes('e'))return c;const[i,f]=c.split('.');const n=(i.startsWith('-')?'-':'')+(+i.replace('-','')).toLocaleString('ko-KR');return f===undefined?n:n+'.'+f};
+// 연산자 우선순위(×÷ 먼저)를 지키는 계산
+const calc=e=>{
+  const vals=[],ops=[];let num='';
+  for(const ch of e){if('+-*/'.includes(ch)&&num!==''&&num!=='-'){vals.push(parseFloat(num));ops.push(ch);num=''}else num+=ch}
+  vals.push(parseFloat(num));
+  const p={'+':1,'-':1,'*':2,'/':2},V=[vals[0]],O=[];
+  const ap=()=>{const b=V.pop(),a=V.pop(),x=O.pop();V.push(x=='+'?a+b:x=='-'?a-b:x=='*'?a*b:a/b)};
+  ops.forEach((o,i)=>{while(O.length&&p[O.at(-1)]>=p[o])ap();O.push(o);V.push(vals[i+1])});
+  while(O.length)ap();return V[0];
+};
+const sym={'÷':'/','×':'*','−':'-','+':'+'};
+const show=()=>{$('expr').textContent=pretty(expr);$('out').textContent=showCur(cur)};
+const save=()=>{try{localStorage.setItem('calc-hist',JSON.stringify(hist.slice(0,30)))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const drawHist=()=>{$('hist').innerHTML=hist.length?hist.map((h,i)=>`<li data-i="${i}"><span>${esc(pretty(h.e))}</span><b>${esc(fmt(h.r))}</b></li>`).join(''):'<li class="empty">아직 기록이 없어요</li>'};
+const press=k=>{
+  if(cur=='오류'&&k!='AC')cur='0';
+  if(/\d/.test(k)){if(cur.replace(/[-.]/g,'').length>=15&&!fresh)return;cur=fresh||cur=='0'?k:cur=='-0'?'-'+k:cur+k;fresh=false}
+  else if(k=='.'){if(fresh){cur='0';fresh=false}if(!cur.includes('.'))cur+='.'}
+  else if(k=='AC'){expr='';cur='0';fresh=false}
+  else if(k=='⌫'){if(!fresh){cur=cur.slice(0,-1);if(cur==''||cur=='-')cur='0'}}
+  else if(k=='±'){cur=cur.startsWith('-')?cur.slice(1):'-'+cur;fresh=false}
+  else if(k=='%'){cur=String(+(parseFloat(cur)/100).toPrecision(12))}
+  else if(k in sym){
+    if(expr.endsWith('='))expr='';
+    if(fresh&&/[+\-*/]$/.test(expr))expr=expr.slice(0,-1)+sym[k];
+    else expr+=cur+sym[k];
+    fresh=true;
+  }
+  else if(k=='='){
+    if(!expr||expr.endsWith('='))return show();
+    const full=expr+cur,r=calc(full);
+    if(isFinite(r)){hist.unshift({e:full,r});hist=hist.slice(0,30);save();drawHist();cur=String(+r.toPrecision(12))}else cur='오류';
+    expr=full+'=';fresh=true;
+  }
+  show();
+};
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
+$('hist').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li){cur=String(hist[li.dataset.i].r);expr='';fresh=true;show()}});
+$('clr').addEventListener('click',()=>{hist=[];save();drawHist()});
+document.addEventListener('keydown',e=>{
+  const m={'/':'÷','*':'×','-':'−','+':'+','Enter':'=','=':'=','Backspace':'⌫','Escape':'AC','%':'%','.':'.'};
+  const k=/^\d$/.test(e.key)?e.key:m[e.key];
+  if(k){e.preventDefault();press(k)}
+});
+drawHist();show();
+}
+</script>
+</body>
+</html>

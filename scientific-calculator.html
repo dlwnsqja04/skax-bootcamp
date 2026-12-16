@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공학용 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2ff,#0a0d18);--ink:light-dark(#0b0b0f,#eef0f8);--card:light-dark(#fff,#141a2e);--key:light-dark(#f3f5fb,#1c2440);--sci:light-dark(#e8ecf8,#182038);--op:light-dark(#dfe6ff,#1e2c66);--acc:#1240e0;--mut:light-dark(#5a6178,#9aa3c0);--err:light-dark(#c62828,#ff8a80);--line:light-dark(#d6ddf5,#232c4d);--grid:light-dark(#edf0f8,#1b2238);--axis:light-dark(#8a92ab,#5d6788);--acct:light-dark(#1240e0,#8fa8ff);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{background:var(--acc);color:#fff;padding:14px 20px}
+header h1{margin:0 auto;max-width:1240px;font:600 32px/1.05 "Space Grotesk",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(18,64,224,.12)}
+h2{margin:0;font:600 20px "Space Grotesk",sans-serif}
+button{font-family:"Space Grotesk",sans-serif;border:0;cursor:pointer;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* 계산기 */
+.disp{text-align:right;padding:4px 6px 14px;font-family:"Space Grotesk",sans-serif}
+.flags{display:flex;gap:8px;font:600 12px Inter,sans-serif;letter-spacing:.06em;color:var(--mut);min-height:18px}
+.flags .on{color:var(--acct)}
+#input{font-size:30px;font-weight:500;line-height:1.25;min-height:40px;overflow-wrap:anywhere;margin-top:6px}
+#input .ghost{color:var(--mut);opacity:.5}
+#input.done{color:var(--mut);font-size:20px}
+#out{font-size:22px;color:var(--mut);min-height:34px;line-height:1.4;overflow-wrap:anywhere}
+#out.final{font-size:44px;font-weight:600;color:var(--ink);line-height:1.15}
+#out.err{color:var(--err)}
+#out.note{font-size:15px;font-family:Inter,sans-serif}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.keys button{font-weight:500;font-size:20px;height:52px;border-radius:12px;background:var(--key);transition:transform .05s,background .15s}
+.keys button:active{transform:scale(.96)}
+.keys .sci{background:var(--sci);font-size:16px}
+.keys .sci.alt{color:var(--acct);box-shadow:inset 0 0 0 2px var(--acct)}
+.keys .var{color:var(--acct);font-size:20px}
+.keys .fn{color:var(--mut);font-size:16px}
+.keys .fn.active{background:var(--acc);color:#fff}
+.keys .op{background:var(--op);color:light-dark(var(--acc),#c9d5ff);font-size:24px}
+.keys .eq{background:var(--acc);color:#fff;grid-column:span 3;font-size:24px}
+sup{font-size:.65em;line-height:0}
+
+/* 기록 */
+.hist-card{margin-top:24px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#hist{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto}
+#hist li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#hist li span:first-child{color:var(--mut);overflow-wrap:anywhere;font-family:"Space Grotesk",sans-serif}
+#hist li b{font-family:"Space Grotesk",sans-serif;white-space:nowrap}
+#hist li.empty{cursor:default;color:var(--mut)}
+.small{font:500 13px Inter,sans-serif;background:var(--key);color:var(--mut);border-radius:8px;padding:6px 10px}
+.tip{color:var(--mut);font-size:13px;margin:14px 0 0}
+kbd{font:12px "Space Grotesk",sans-serif;background:var(--key);border-radius:4px;padding:1px 5px}
+
+/* 그래프 */
+.graph-card{position:sticky;top:16px}
+@media(max-width:900px){.graph-card{position:static}}
+.gsub{color:var(--mut);font-size:13px}
+.ctrls{display:flex;gap:6px}
+.ctrls button{width:34px;height:34px;border-radius:9px;background:var(--key);font-size:18px}
+.ctrls button.wide{width:auto;padding:0 10px;font:500 13px Inter,sans-serif}
+.plot{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+canvas.drag{cursor:grabbing}
+#readout{font:14px "Space Grotesk",sans-serif;min-height:24px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mut)}
+#readout b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:0}
+#funcs{margin-top:14px;display:grid;gap:8px}
+.frow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.frow input[type=checkbox]{appearance:none;width:20px;height:20px;margin:0;border-radius:6px;border:2px solid var(--c);background:var(--c);cursor:pointer}
+.frow input[type=checkbox]:not(:checked){background:transparent}
+.fy{font:500 16px "Space Grotesk",sans-serif;color:var(--mut);white-space:nowrap}
+.fin{font:500 17px "Space Grotesk",sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.fin.bad{border-color:var(--err)}
+.fdel{width:34px;height:34px;border-radius:9px;background:transparent;color:var(--mut);font-size:20px}
+.fdel:hover{background:var(--key)}
+.ferr{grid-column:3/5;color:var(--err);font-size:13px;margin-top:-4px}
+#addF{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.keys button{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>공학용 계산기</h1></header>
+<main>
+<section>
+  <div class="card">
+    <div class="disp">
+      <div class="flags"><span id="fMode" class="on">DEG</span><span id="fShift">2nd</span></div>
+      <div id="input"></div>
+      <div id="out" aria-live="polite"></div>
+    </div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <div class="card hist-card">
+    <div class="row"><h2>계산 기록</h2><button id="clr" class="small">기록 지우기</button></div>
+    <ul id="hist"></ul>
+    <p class="tip">키보드: 숫자 · <kbd>+ - * / ^ ( ) ! %</kbd> · <kbd>x</kbd> 변수 · <kbd>Enter</kbd> 계산 · <kbd>Esc</kbd> 초기화<br>
+    <kbd>s</kbd> sin · <kbd>c</kbd> cos · <kbd>t</kbd> tan · <kbd>l</kbd> ln · <kbd>g</kbd> log · <kbd>r</kbd> √ · <kbd>p</kbd> π</p>
+  </div>
+</section>
+
+<section class="card graph-card">
+  <div class="row">
+    <div><h2>그래프</h2><div class="gsub">드래그로 이동 · 휠로 확대/축소 · 삼각함수는 라디안 기준</div></div>
+    <div class="ctrls">
+      <button id="zOut" aria-label="축소">−</button><button id="zIn" aria-label="확대">+</button><button id="zReset" class="wide">원점</button>
+    </div>
+  </div>
+  <div class="plot"><canvas id="cv" aria-label="함수 그래프"></canvas></div>
+  <div id="readout"></div>
+  <div id="funcs"></div>
+  <button id="addF" class="small">+ 함수 추가</button>
+  <p class="tip">계산기에서 <b>x</b>가 들어간 식을 입력하면 그래프에 점선으로 바로 보이고, <kbd>=</kbd>를 누르면 함수 목록에 추가돼요. 여기서 직접 입력할 때는 <kbd>x^2-3</kbd>, <kbd>sqrt(x)</kbd>, <kbd>2*sin(x)</kbd>처럼 써도 돼요.</p>
+</section>
+</main>
+
+<script>
+// ===== ENGINE START =====
+// 재귀 하강 파서: eval() 없이 수식을 함수(클로저)로 컴파일한다.
+// compile(src) → run(ctx), ctx = { x, deg, ans }
+const makeCompiler = () => {
+  const fail = m => { throw new Error(m); };
+  const clean = v => Math.abs(v) < 1e-12 ? 0 : v;
+  const toRad = (v, deg) => deg ? v * Math.PI / 180 : v;
+  const fromRad = (v, deg) => deg ? v * 180 / Math.PI : v;
+  const gamma = z => { // Lanczos 근사
+    if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+    const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    z -= 1; let x = c[0];
+    for (let i = 1; i < 9; i++) x += c[i] / (z + i);
+    const t = z + 7.5;
+    return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+  };
+  const fact = n => {
+    if (Number.isInteger(n)) {
+      if (n < 0) fail('정의되지 않음');
+      if (n > 170) return Infinity;
+      let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+    }
+    return gamma(n + 1);
+  };
+  const pow = (b, e) => {
+    if (b < 0 && !Number.isInteger(e)) { // 음수의 홀수 제곱근 허용: (−8)^(1÷3) = −2
+      const inv = 1 / e, k = Math.round(inv);
+      if (Math.abs(inv - k) < 1e-9 && k % 2) return -Math.pow(-b, e);
+    }
+    return Math.pow(b, e);
+  };
+  const FUNCS = [
+    ['sin⁻¹', (v, d) => { if (Math.abs(v) > 1) fail('정의되지 않음'); return fromRad(Math.asin(v), d); }],
+    ['cos⁻¹', (v, d) => { if (Math.abs(v) > 1) fail('정의되지 않음'); return fromRad(Math.acos(v), d); }],
+    ['tan⁻¹', (v, d) => fromRad(Math.atan(v), d)],
+    ['sin', (v, d) => clean(Math.sin(toRad(v, d)))],
+    ['cos', (v, d) => clean(Math.cos(toRad(v, d)))],
+    ['tan', (v, d) => { if (d && ((v % 180) + 180) % 180 === 90) fail('정의되지 않음'); return clean(Math.tan(toRad(v, d))); }],
+    ['log', v => { if (v <= 0) fail('정의되지 않음'); return Math.log10(v); }],
+    ['ln', v => { if (v <= 0) fail('정의되지 않음'); return Math.log(v); }],
+    ['abs', Math.abs],
+    ['√', v => { if (v < 0) fail('정의되지 않음'); return Math.sqrt(v); }],
+    ['∛', Math.cbrt],
+  ];
+  const NUM = /^(\d+\.?\d*|\.\d+)(E[−+]?\d+)?/;
+  const PRIMARY_START = /[\d.(πeA√∛sctlax]/;
+
+  return src => {
+    let open = 0;
+    for (const ch of src) { if (ch === '(') open++; else if (ch === ')' && --open < 0) fail('괄호 오류'); }
+    const s = src + ')'.repeat(open); // 닫히지 않은 괄호는 자동으로 닫음
+    let i = 0, usesX = false;
+    const eat = t => s.startsWith(t, i) ? (i += t.length, true) : false;
+    const expect = t => eat(t) || fail('수식 오류');
+
+    const expr = () => {
+      let f = term();
+      for (;;) {
+        const a = f;
+        if (eat('+')) { const b = term(); f = c => a(c) + b(c); }
+        else if (eat('−')) { const b = term(); f = c => a(c) - b(c); }
+        else return f;
+      }
+    };
+    const term = () => {
+      let f = unary();
+      for (;;) {
+        const a = f;
+        if (eat('×')) { const b = unary(); f = c => a(c) * b(c); }
+        else if (eat('÷')) { const b = unary(); f = c => { const d = b(c); if (d === 0) fail('0으로 나눌 수 없음'); return a(c) / d; }; }
+        else if (i < s.length && PRIMARY_START.test(s[i])) { const b = power(); f = c => a(c) * b(c); } // 암시적 곱셈: 2π, 3(4), 2x
+        else return f;
+      }
+    };
+    const unary = () => {
+      if (eat('−')) { const a = unary(); return c => -a(c); }
+      if (eat('+')) return unary();
+      return power();
+    };
+    const power = () => {
+      const b = postfix();
+      if (eat('^')) { const e = unary(); return c => pow(b(c), e(c)); } // 우결합: 2^3^2 = 2^9
+      return b;
+    };
+    const postfix = () => {
+      let f = primary();
+      for (;;) {
+        const a = f;
+        if (eat('!')) f = c => fact(a(c));
+        else if (eat('%')) f = c => a(c) / 100;
+        else if (eat('²')) f = c => { const v = a(c); return v * v; };
+        else if (eat('³')) f = c => { const v = a(c); return v * v * v; };
+        else if (eat('⁻¹')) f = c => { const v = a(c); if (v === 0) fail('0으로 나눌 수 없음'); return 1 / v; };
+        else return f;
+      }
+    };
+    const primary = () => {
+      const m = s.slice(i).match(NUM);
+      if (m) { i += m[0].length; const v = parseFloat(m[0].replace('−', '-')); return () => v; }
+      if (eat('π')) return () => Math.PI;
+      if (eat('Ans')) return c => c.ans ?? 0;
+      if (eat('e')) return () => Math.E;
+      if (eat('x')) { usesX = true; return c => c.x ?? fail('x 값이 필요해요'); }
+      for (const [name, fn] of FUNCS) if (eat(name + '(')) { const a = expr(); expect(')'); return c => fn(a(c), c.deg); }
+      if (eat('(')) { const a = expr(); expect(')'); return a; }
+      fail('수식 오류');
+    };
+
+    if (!s) fail('수식 오류');
+    const f = expr();
+    if (i < s.length) fail('수식 오류');
+    const run = c => {
+      const v = f(c);
+      if (Number.isNaN(v)) fail('정의되지 않음');
+      if (!Number.isFinite(v)) fail('범위 초과');
+      return v;
+    };
+    run.raw = f;       // 그래프용: 검사 없이 값만
+    run.usesX = usesX;
+    return run;
+  };
+};
+// 사람이 키보드로 쓴 식(x^2-3, sqrt(x), 2*sin(x))을 계산기 표기로 바꾼다
+const normalize = s => s.replace(/\s+/g, '').replace(/X/g, 'x').replace(/\*\*/g, '^')
+  .replace(/asin/g, 'sin⁻¹').replace(/acos/g, 'cos⁻¹').replace(/atan/g, 'tan⁻¹')
+  .replace(/sqrt/g, '√').replace(/cbrt/g, '∛').replace(/pi/g, 'π')
+  .replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+// ===== ENGINE END =====
+
+{
+const $ = id => document.getElementById(id);
+const compile = makeCompiler();
+
+/* ---------------- 계산기 ---------------- */
+// [입력값, 표시, 클래스, 2nd 입력값, 2nd 표시]
+const KEYS = [
+  ['2nd','2nd','fn'], ['mode','DEG','fn'], ['π','π','sci'], ['e','e','sci'], ['AC','AC','fn'],
+  ['sin(','sin','sci','sin⁻¹(','sin<sup>−1</sup>'], ['cos(','cos','sci','cos⁻¹(','cos<sup>−1</sup>'], ['tan(','tan','sci','tan⁻¹(','tan<sup>−1</sup>'], ['(','(','sci'], [')',')','sci'],
+  ['log(','log','sci','10^(','10<sup>x</sup>'], ['ln(','ln','sci','e^(','e<sup>x</sup>'], ['^','x<sup>y</sup>','sci','^(1÷','<sup>y</sup>√x'], ['√(','√','sci','∛(','∛'], ['⌫','⌫','fn'],
+  ['²','x²','sci','³','x³'], ['7'], ['8'], ['9'], ['÷','÷','op'],
+  ['!','x!','sci'], ['4'], ['5'], ['6'], ['×','×','op'],
+  ['⁻¹','1/x','sci','abs(','|x|'], ['1'], ['2'], ['3'], ['−','−','op'],
+  ['%','%','sci'], ['0'], ['.'], ['E','EXP','sci'], ['+','+','op'],
+  ['Ans','Ans','sci'], ['x','x','sci var'], ['=','=','eq'],
+];
+$('keys').innerHTML = KEYS.map(([k, l = k, c = ''], i) =>
+  `<button class="${c}" data-i="${i}" aria-label="${k}">${l}</button>`).join('');
+
+let expr = '', fresh = false, lastExpr = '', ans = 0, deg = true, shift = false, err = '', note = '', hist = [];
+try { hist = JSON.parse(localStorage.getItem('sci-hist') || '[]'); } catch (e) {}
+
+const OP_TOKENS = ['+','−','×','÷','^','^(1÷','!','%','²','³','⁻¹'];
+const FN_TAIL = /(sin⁻¹\(|cos⁻¹\(|tan⁻¹\(|sin\(|cos\(|tan\(|log\(|ln\(|abs\(|√\(|∛\(|Ans|⁻¹)$/;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const openCount = s => [...s].reduce((n, c) => n + (c === '(') - (c === ')'), 0);
+const closeParens = s => s + ')'.repeat(Math.max(0, openCount(s)));
+
+const fmt = n => {
+  const r = +n.toPrecision(12);
+  if (r === 0) return '0';
+  const a = Math.abs(r);
+  if (a >= 1e15 || a < 1e-9) return r.toExponential().replace('e+', 'E').replace('e', 'E').replace(/-/g, '−');
+  return r.toLocaleString('ko-KR', { maximumSignificantDigits: 12 }).replace('-', '−');
+};
+const toInput = n => { // 숫자를 다시 수식에 넣을 수 있는 형태로
+  const s = String(+n.toPrecision(12)).replace('e+', 'E').replace('e', 'E').replace(/-/g, '−');
+  return n < 0 ? `(${s})` : s;
+};
+
+let previewFn = null; // 계산기에 x가 들어간 식을 입력 중일 때 그래프에 점선으로 표시
+
+const show = () => {
+  const inp = $('input'), out = $('out');
+  previewFn = null;
+  if (fresh) {
+    inp.className = 'done'; inp.innerHTML = esc(lastExpr) + ' =';
+    out.className = 'final'; out.textContent = fmt(ans);
+  } else {
+    inp.className = '';
+    inp.innerHTML = (esc(expr) || '0') + `<span class="ghost">${')'.repeat(Math.max(0, openCount(expr)))}</span>`;
+    inp.style.fontSize = expr.length > 28 ? '20px' : expr.length > 18 ? '24px' : '';
+    if (err) { out.className = 'err'; out.textContent = err; }
+    else if (note) { out.className = 'note'; out.textContent = note; }
+    else {
+      out.className = '';
+      let p = '';
+      if (expr && !/^[\d.]+$/.test(expr)) try {
+        const f = compile(expr);
+        if (f.usesX) { previewFn = f.raw; out.className = 'note'; p = 'x가 있는 식이에요 · 그래프에 점선으로 보여요 · = 를 누르면 추가'; }
+        else p = '= ' + fmt(f({ deg, ans }));
+      } catch (e) {}
+      out.textContent = p;
+    }
+  }
+  $('fMode').textContent = deg ? 'DEG' : 'RAD';
+  $('fShift').className = shift ? 'on' : '';
+  document.querySelector('[data-i="1"]').textContent = deg ? 'DEG' : 'RAD';
+  document.querySelector('[data-i="0"]').classList.toggle('active', shift);
+  document.querySelectorAll('#keys button').forEach(b => {
+    const [k, l = k, , sk, sl] = KEYS[b.dataset.i];
+    if (sk) { b.innerHTML = shift ? sl : l; b.classList.toggle('alt', shift); }
+  });
+  requestDraw();
+};
+
+const save = () => { try { localStorage.setItem('sci-hist', JSON.stringify(hist.slice(0, 30))); } catch (e) {} };
+const drawHist = () => {
+  $('hist').innerHTML = hist.length
+    ? hist.map((h, i) => `<li data-i="${i}"><span>${esc(h.e)}</span><b>${esc(fmt(h.r))}</b></li>`).join('')
+    : '<li class="empty">아직 기록이 없어요</li>';
+};
+
+const insert = tok => {
+  err = ''; note = '';
+  if (fresh) expr = OP_TOKENS.includes(tok) ? 'Ans' : '';
+  fresh = false;
+  if (tok === ')' && openCount(expr) <= 0) return;
+  if (tok === 'E' && !/\d$/.test(expr)) tok = '1E';
+  expr += tok;
+};
+
+const press = k => {
+  if (k === '2nd') { shift = !shift; return show(); }
+  if (k === 'mode') { deg = !deg; return show(); }
+  if (k === 'AC') { expr = ''; fresh = false; err = ''; note = ''; }
+  else if (k === '⌫') {
+    err = ''; note = '';
+    if (fresh) { fresh = false; expr = ''; }
+    else { const m = expr.match(FN_TAIL); expr = expr.slice(0, m ? -m[0].length : -1); }
+  }
+  else if (k === '=') {
+    if (fresh || !expr) return show();
+    try {
+      const f = compile(expr);
+      if (f.usesX) { // x가 들어간 식은 그래프로 보낸다
+        if (addFunc(closeParens(expr))) { note = `그래프에 y = ${closeParens(expr)} 추가했어요`; expr = ''; }
+        else err = '함수는 최대 5개까지예요';
+      } else {
+        const v = f({ deg, ans });
+        lastExpr = closeParens(expr); ans = v; fresh = true;
+        hist.unshift({ e: lastExpr, r: v }); hist = hist.slice(0, 30); save(); drawHist();
+      }
+    } catch (e) { err = e.message; }
+  }
+  else insert(k);
+  shift = false;
+  show();
+};
+
+$('keys').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [k, , , sk] = KEYS[b.dataset.i];
+  press(shift && sk ? sk : k);
+});
+$('hist').addEventListener('click', e => {
+  const li = e.target.closest('li[data-i]'); if (!li) return;
+  insert(toInput(hist[li.dataset.i].r)); show();
+});
+$('clr').addEventListener('click', () => { hist = []; save(); drawHist(); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input')) return;
+  const m = { '+':'+', '-':'−', '*':'×', '/':'÷', '^':'^', '(':'(', ')':')', '!':'!', '%':'%', '.':'.',
+    'Enter':'=', '=':'=', 'Backspace':'⌫', 'Escape':'AC', 's':'sin(', 'c':'cos(', 't':'tan(',
+    'l':'ln(', 'g':'log(', 'r':'√(', 'p':'π', 'e':'e', 'x':'x' };
+  const k = /^\d$/.test(e.key) ? e.key : m[e.key];
+  if (k) { e.preventDefault(); press(k); }
+});
+
+/* ---------------- 그래프 ---------------- */
+const MAX_F = 5, SUB = ['₁','₂','₃','₄','₅'];
+const cv = $('cv'), g = cv.getContext('2d');
+let W = 600, H = 420, dpr = 1;
+const DEFAULT_VIEW = { cx: 0, cy: 0, s: 30 }; // s = 1단위당 픽셀
+let view = { ...DEFAULT_VIEW }, hoverPx = null, drag = null;
+
+// 슬롯(색)은 함수마다 고정: 하나를 지워도 나머지 색이 바뀌지 않는다
+let funcs = [];
+try { funcs = JSON.parse(localStorage.getItem('sci-funcs') || 'null'); } catch (e) {}
+if (!Array.isArray(funcs)) funcs = [{ src: 'sin(x)', on: true, slot: 0 }, { src: 'x^2/4-2', on: true, slot: 1 }];
+const saveFuncs = () => { try { localStorage.setItem('sci-funcs', JSON.stringify(funcs.map(({ src, on, slot }) => ({ src, on, slot })))); } catch (e) {} };
+const compileFunc = f => {
+  f.fn = null; f.error = '';
+  if (!f.src.trim()) return;
+  try { f.fn = compile(normalize(f.src)).raw; } catch (e) { f.error = e.message; }
+};
+funcs.forEach(compileFunc);
+
+// CSS 변수(light-dark 포함)를 실제 색으로 바꿔 캔버스에서 쓴다
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe);
+const color = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+let C = {};
+const readColors = () => { C = { bg: color('--card'), grid: color('--grid'), axis: color('--axis'), mut: color('--mut'), ink: color('--ink'), s: [1,2,3,4,5].map(n => color('--s' + n)) }; };
+
+const renderFuncs = () => {
+  $('funcs').innerHTML = funcs.map((f, i) => `
+    <div class="frow" data-i="${i}" style="--c:var(--s${f.slot + 1})">
+      <input type="checkbox" ${f.on ? 'checked' : ''} aria-label="y${i + 1} 보이기">
+      <span class="fy">y${SUB[i]} =</span>
+      <input class="fin ${f.error ? 'bad' : ''}" value="${esc(f.src)}" spellcheck="false" autocomplete="off" placeholder="예: x^2 - 3">
+      <button class="fdel" aria-label="y${i + 1} 삭제">×</button>
+      ${f.error ? `<div class="ferr">${esc(f.error)}</div>` : ''}
+    </div>`).join('');
+  $('addF').hidden = funcs.length >= MAX_F;
+};
+const freeSlot = () => [0,1,2,3,4].find(s => !funcs.some(f => f.slot === s));
+const addFunc = src => {
+  if (funcs.length >= MAX_F) return false;
+  const f = { src, on: true, slot: freeSlot() };
+  compileFunc(f); funcs.push(f); saveFuncs(); renderFuncs(); requestDraw();
+  return true;
+};
+
+$('funcs').addEventListener('input', e => {
+  const row = e.target.closest('.frow'); if (!row) return;
+  const f = funcs[row.dataset.i];
+  if (e.target.type === 'checkbox') f.on = e.target.checked;
+  else {
+    f.src = e.target.value; compileFunc(f);
+    e.target.classList.toggle('bad', !!f.error);
+    let msg = row.querySelector('.ferr');
+    if (f.error && !msg) { msg = document.createElement('div'); msg.className = 'ferr'; row.append(msg); }
+    if (msg) f.error ? (msg.textContent = f.error) : msg.remove();
+  }
+  saveFuncs(); requestDraw();
+});
+$('funcs').addEventListener('click', e => {
+  const b = e.target.closest('.fdel'); if (!b) return;
+  funcs.splice(b.closest('.frow').dataset.i, 1); saveFuncs(); renderFuncs(); requestDraw();
+});
+$('addF').addEventListener('click', () => { addFunc(''); $('funcs').querySelector('.frow:last-child .fin').focus(); });
+
+const X = x => W / 2 + (x - view.cx) * view.s;
+const Y = y => H / 2 - (y - view.cy) * view.s;
+const wx = px => view.cx + (px - W / 2) / view.s;
+const evalAt = (fn, x) => { try { return fn({ x, deg: false, ans }); } catch (e) { return NaN; } };
+const niceStep = raw => { const p = 10 ** Math.floor(Math.log10(raw)), n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
+const label = (v, step) => { const d = Math.max(0, -Math.floor(Math.log10(step))); const t = v.toFixed(d); return (+t === 0 ? '0' : t).replace('-', '−'); };
+const short = v => !Number.isFinite(v) ? '—' : (Math.abs(v) >= 1e6 || (Math.abs(v) < 1e-4 && v !== 0)) ? v.toExponential(3).replace('e+', 'E').replace('e', 'E') : String(+v.toFixed(4)).replace('-', '−');
+
+const drawCurve = (fn, col, dashed) => {
+  g.strokeStyle = col; g.lineWidth = 2; g.setLineDash(dashed ? [6, 5] : []);
+  g.beginPath();
+  let pen = false, prev = 0;
+  for (let px = 0; px <= W; px += 0.5) {
+    const y = evalAt(fn, wx(px));
+    if (!Number.isFinite(y)) { pen = false; continue; }
+    const py = Math.max(-1e5, Math.min(1e5, Y(y)));
+    if (pen && Math.abs(py - prev) > H) pen = false; // tan 같은 점근선에서 선을 끊는다
+    pen ? g.lineTo(px, py) : g.moveTo(px, py);
+    pen = true; prev = py;
+  }
+  g.stroke(); g.setLineDash([]);
+};
+
+const draw = () => {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  const step = niceStep(80 / view.s);
+  const x0 = wx(0), x1 = wx(W), y0 = view.cy - H / 2 / view.s, y1 = view.cy + H / 2 / view.s;
+  // 격자
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath();
+  for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) { const p = Math.round(X(x)) + .5; g.moveTo(p, 0); g.lineTo(p, H); }
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) { const p = Math.round(Y(y)) + .5; g.moveTo(0, p); g.lineTo(W, p); }
+  g.stroke();
+  // 축
+  const ax = Math.round(Math.min(Math.max(Y(0), 0), H)) + .5, ay = Math.round(Math.min(Math.max(X(0), 0), W)) + .5;
+  g.strokeStyle = C.axis; g.lineWidth = 1; g.beginPath();
+  if (Y(0) >= 0 && Y(0) <= H) { g.moveTo(0, ax); g.lineTo(W, ax); }
+  if (X(0) >= 0 && X(0) <= W) { g.moveTo(ay, 0); g.lineTo(ay, H); }
+  g.stroke();
+  // 눈금 숫자 (축이 화면 밖이면 가장자리에 붙인다)
+  g.fillStyle = C.mut; g.font = '12px "Space Grotesk", sans-serif';
+  const ly = Math.min(Math.max(ax + 4, 4), H - 18);
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) if (Math.abs(x) > step / 2) g.fillText(label(x, step), X(x), ly);
+  const lx = Math.min(Math.max(ay - 6, 30), W - 4);
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) if (Math.abs(y) > step / 2) g.fillText(label(y, step), lx, Y(y));
+  // 곡선
+  funcs.forEach(f => { if (f.on && f.fn) drawCurve(f.fn, C.s[f.slot], false); });
+  if (previewFn) drawCurve(previewFn, C.ink, true);
+  // 트레이스(마우스 위치의 값)
+  const items = [];
+  if (hoverPx !== null) {
+    const x = wx(hoverPx);
+    g.strokeStyle = C.axis; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(hoverPx + .5, 0); g.lineTo(hoverPx + .5, H); g.stroke(); g.setLineDash([]);
+    const pts = funcs.map((f, i) => f.on && f.fn ? { y: evalAt(f.fn, x), col: C.s[f.slot], name: 'y' + SUB[i], css: `var(--s${f.slot + 1})` } : null).filter(Boolean);
+    if (previewFn) pts.push({ y: evalAt(previewFn, x), col: C.ink, name: '입력 중', css: 'var(--ink)' });
+    pts.forEach(p => {
+      items.push(`<span><span class="dot" style="--c:${p.css}"></span>${p.name} = <b>${short(p.y)}</b></span>`);
+      if (!Number.isFinite(p.y) || Y(p.y) < -10 || Y(p.y) > H + 10) return;
+      g.beginPath(); g.arc(hoverPx, Y(p.y), 5, 0, 7);
+      g.fillStyle = p.col; g.fill(); g.lineWidth = 2; g.strokeStyle = C.bg; g.stroke();
+    });
+    $('readout').innerHTML = `<span>x = <b>${short(x)}</b></span>` + items.join('');
+  } else {
+    $('readout').textContent = '그래프 위에 마우스를 올리거나 탭하면 값을 보여줘요';
+  }
+};
+let raf = 0;
+const requestDraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+
+const resize = () => {
+  const w = cv.parentElement.clientWidth;
+  W = w; H = Math.round(Math.min(560, Math.max(300, w * 0.72)));
+  dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+  draw();
+};
+const zoomAt = (px, py, k) => {
+  const x = wx(px), y = view.cy - (py - H / 2) / view.s;
+  view.s = Math.min(1e6, Math.max(1e-3, view.s * k));
+  view.cx = x - (px - W / 2) / view.s; view.cy = y + (py - H / 2) / view.s;
+  requestDraw();
+};
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+cv.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy, moved: false };
+  cv.setPointerCapture(e.pointerId);
+  hoverPx = e.offsetX; requestDraw();
+});
+cv.addEventListener('pointermove', e => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) { drag.moved = true; cv.classList.add('drag'); }
+    if (drag.moved) { view.cx = drag.cx - dx / view.s; view.cy = drag.cy + dy / view.s; }
+  }
+  hoverPx = e.offsetX; requestDraw();
+});
+const endDrag = () => { drag = null; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hoverPx = null; requestDraw(); } });
+$('zIn').addEventListener('click', () => zoomAt(W / 2, H / 2, 1.5));
+$('zOut').addEventListener('click', () => zoomAt(W / 2, H / 2, 1 / 1.5));
+$('zReset').addEventListener('click', () => { view = { ...DEFAULT_VIEW }; requestDraw(); });
+new ResizeObserver(resize).observe(cv.parentElement);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); requestDraw(); });
+
+readColors(); renderFuncs(); drawHist(); show();
+document.fonts?.ready.then(requestDraw);
+}
+</script>
+</body>
+</html>

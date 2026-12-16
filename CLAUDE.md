@@ -4,7 +4,7 @@
 
 ## 개요
 
-부트캠프 작업 공간으로, 각각 독립된 단일 파일 HTML 페이지로 이루어져 있습니다. 빌드 단계, 패키지 매니저, 린터, 테스트 러너는 없습니다. git 저장소이며(브랜치 `master`) 원격 저장소는 없습니다. 각 `.html` 파일은 CSS와 JS를 인라인으로 담고 있고, 외부에서는 Google Fonts만 불러옵니다(`about-me.html`은 Tailwind CDN도 사용).
+부트캠프 작업 공간으로, 각각 독립된 단일 파일 HTML 페이지로 이루어져 있습니다. 빌드 단계, 패키지 매니저, 린터, 테스트 러너는 없습니다. git 저장소이며(브랜치 `master`) 원격 저장소는 GitHub의 `dlwnsqja04/skax-bootcamp`(공개)입니다. `활동일지 캡쳐본/`은 `.gitignore`로 제외합니다. 각 `.html` 파일은 CSS와 JS를 인라인으로 담고 있고, 외부에서는 Google Fonts만 불러옵니다(`about-me.html`은 Tailwind CDN도 사용).
 
 - `scientific-calculator.html`: 실시간 그래프가 있는 공학용 계산기. 메인 프로젝트입니다.
 - `calculator.html`: 예전에 만든 기본 사칙연산 계산기. 손대지 말고 그대로 두세요.

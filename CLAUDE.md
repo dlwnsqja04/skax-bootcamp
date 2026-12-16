@@ -8,7 +8,8 @@
 
 - `scientific-calculator.html`: 실시간 그래프가 있는 공학용 계산기. 메인 프로젝트입니다.
 - `calculator.html`: 예전에 만든 기본 사칙연산 계산기. 손대지 말고 그대로 두세요.
-- `about-me.html`: Tailwind CDN으로 만든 포트폴리오 페이지. `stitch_personal_portfolio_webpage.zip`에 출발점이 된 `code.html`이 들어 있습니다.
+- `about-me.html`: Tailwind CDN으로 만든 포트폴리오 페이지.
+- `study_log/study-log.html`: 도트 RPG 콘셉트의 공부일지(뽀모도로 전투, 퀘스트, 모험 일지, 달력, 레벨·업적). 이 폴더에는 전용 안내서 `study_log/CLAUDE.md`가 따로 있으니, 이 페이지를 작업할 때는 그 파일을 따르세요.
 
 UI 문구, 코드 주석, 사용자에게 보이는 오류 메시지는 한국어로 작성합니다. 이 원칙을 유지하세요.
 

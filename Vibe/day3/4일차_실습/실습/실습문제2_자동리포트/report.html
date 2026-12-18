@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이번 주 학사공지 리포트 · 2026.12.14(월) ~ 2026.12.20(일)</title>
+<style>
+/* 색: 루트 CLAUDE.md의 팔레트(scientific-calculator.html과 같은 값, light-dark()로 다크 모드 대응) */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ff,#0a0d18);--ink:light-dark(#0b0b0f,#eef0f8);
+  --card:light-dark(#fff,#141a2e);--op:light-dark(#dfe6ff,#1e2c66);--mut:light-dark(#5a6178,#9aa3c0);
+  --line:light-dark(#d6ddf5,#232c4d);--grid:light-dark(#edf0f8,#1b2238);--axis:light-dark(#8a92ab,#5d6788);
+  --s1:light-dark(#257de0,#338ced)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+.viz-root{background:var(--bg);color:var(--ink);min-height:100vh;padding:32px 20px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.stat .label{color:var(--mut);font-size:14px}
+.stat .num{font-size:40px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .num small{font-size:18px;font-weight:500;margin-left:2px}
+.stat .hint{color:var(--mut);font-size:13px;margin-top:4px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 12px}
+svg{width:100%;height:auto;display:block;overflow:visible}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.tick{fill:var(--mut);font-size:12px}
+.tick.muted{opacity:.45}
+.val{fill:var(--ink);font-size:12px;font-weight:600}
+.line{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round}
+.dot{fill:var(--s1);stroke:var(--card);stroke-width:2}
+.bar{fill:var(--s1)}
+.hit{fill:transparent;cursor:default}
+.hit:hover{fill:var(--ink);fill-opacity:.05}
+.note{color:var(--mut);font-size:12px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}
+td.date{white-space:nowrap;font-variant-numeric:tabular-nums}
+td a{color:var(--ink);text-decoration:none}
+td a:hover{text-decoration:underline}
+.chip{display:inline-block;background:var(--op);border-radius:999px;padding:1px 8px;font-size:12px;margin-right:4px}
+.pin{color:var(--mut);font-size:12px}
+.empty{color:var(--mut);text-align:center;padding:24px}
+/* 상세 표 위 검색창·키워드 버튼 */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.tools input{flex:1 1 220px;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tools input:focus{outline:2px solid var(--s1);outline-offset:1px}
+.tools button{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--s1);border-color:var(--s1);color:#fff}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);
+  font-size:13px;padding:6px 10px;border-radius:6px;display:none;white-space:nowrap;z-index:10}
+footer{color:var(--mut);font-size:13px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);line-height:1.7}
+footer a{color:var(--mut)}
+@media screen and (max-width:760px){.stats,.charts{grid-template-columns:1fr}}
+/* 인쇄·PDF: A4 세로, 밝은 색 고정, 카드(차트)가 페이지 경계에서 잘리지 않게 */
+@page{size:A4 portrait;margin:14mm 12mm}
+@media print{
+  :root{color-scheme:light}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .viz-root{background:#fff;min-height:0;padding:0}
+  .card{break-inside:avoid;page-break-inside:avoid}
+  .card.table-card{break-inside:auto;page-break-inside:auto;-webkit-box-decoration-break:clone;box-decoration-break:clone} /* 표는 행 단위로만 나누고, 페이지마다 테두리를 닫음 */
+  .stats,.charts{break-inside:avoid;page-break-inside:avoid}
+  h2{break-after:avoid;page-break-after:avoid}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  footer{break-inside:avoid;page-break-inside:avoid}
+  #tip{display:none!important}
+  .hit:hover{fill:transparent}
+  .tools{display:none!important} /* 검색창·키워드 버튼은 종이에서 쓸 수 없으므로 숨김 */
+  td a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="viz-root"><div class="wrap">
+  <h1>이번 주 학사공지 리포트</h1>
+  <p class="sub">대구가톨릭대학교 학사공지(수업/학적) · 2026.12.14(월) ~ 2026.12.20(일)</p>
+
+  <section class="stats"><div class="card stat"><div class="label">이번 주 공지</div><div class="num" data-stat="0">2<small>건</small></div><div class="hint">아래 상세 표의 행 수와 같습니다</div></div><div class="card stat"><div class="label">키워드 포함 공지</div><div class="num" data-stat="1">0<small>건</small></div><div class="hint">장학 · 취업 · 마감 중 하나 이상</div></div><div class="card stat"><div class="label">가장 많은 요일</div><div class="num" data-stat="2">월요일<small> 2건</small></div><div class="hint">12/14</div></div></section>
+
+  <section class="charts">
+    <div class="card"><h2>요일별 공지 수</h2><svg viewBox="0 0 520 240" role="img" aria-label="요일별 공지 수 선 그래프"><line class="grid" x1="36" x2="504" y1="204.0" y2="204.0"/><text class="tick" x="28" y="208.0" text-anchor="end">0</text><line class="grid" x1="36" x2="504" y1="110.0" y2="110.0"/><text class="tick" x="28" y="114.0" text-anchor="end">1</text><line class="grid" x1="36" x2="504" y1="16.0" y2="16.0"/><text class="tick" x="28" y="20.0" text-anchor="end">2</text><polyline class="line" points="69.4,16.0 136.3,204.0 203.1,204.0 270.0,204.0 336.9,204.0"/><text class="tick" x="69.4" y="228" text-anchor="middle">월 12/14</text><circle class="dot" cx="69.4" cy="16.0" r="4.5"/><rect class="hit" x="36.0" y="16" width="66.9" height="188" data-tip="12/14(월) · 2건"/><text class="tick" x="136.3" y="228" text-anchor="middle">화 12/15</text><circle class="dot" cx="136.3" cy="204.0" r="4.5"/><rect class="hit" x="102.9" y="16" width="66.9" height="188" data-tip="12/15(화) · 0건"/><text class="tick" x="203.1" y="228" text-anchor="middle">수 12/16</text><circle class="dot" cx="203.1" cy="204.0" r="4.5"/><rect class="hit" x="169.7" y="16" width="66.9" height="188" data-tip="12/16(수) · 0건"/><text class="tick" x="270.0" y="228" text-anchor="middle">목 12/17</text><circle class="dot" cx="270.0" cy="204.0" r="4.5"/><rect class="hit" x="236.6" y="16" width="66.9" height="188" data-tip="12/17(목) · 0건"/><text class="tick" x="336.9" y="228" text-anchor="middle">금 12/18</text><circle class="dot" cx="336.9" cy="204.0" r="4.5"/><rect class="hit" x="303.4" y="16" width="66.9" height="188" data-tip="12/18(금) · 0건"/><text class="tick muted" x="403.7" y="228" text-anchor="middle">토 12/19</text><text class="tick muted" x="470.6" y="228" text-anchor="middle">일 12/20</text></svg>
+      <p class="note">오늘 이후 요일은 아직 지나지 않아 비워 두었습니다.</p></div>
+    <div class="card"><h2>키워드별 공지 수</h2><svg viewBox="0 0 520 240" role="img" aria-label="키워드별 공지 수 막대 그래프"><line class="grid" x1="36" x2="504" y1="204.0" y2="204.0"/><text class="tick" x="28" y="208.0" text-anchor="end">0</text><line class="grid" x1="36" x2="504" y1="16.0" y2="16.0"/><text class="tick" x="28" y="20.0" text-anchor="end">1</text><text class="val" x="114.0" y="198.0" text-anchor="middle">0건</text><text class="tick" x="114.0" y="228" text-anchor="middle">장학</text><rect class="hit" x="36.0" y="16" width="156.0" height="188" data-tip="장학 · 0건"/><text class="val" x="270.0" y="198.0" text-anchor="middle">0건</text><text class="tick" x="270.0" y="228" text-anchor="middle">취업</text><rect class="hit" x="192.0" y="16" width="156.0" height="188" data-tip="취업 · 0건"/><text class="val" x="426.0" y="198.0" text-anchor="middle">0건</text><text class="tick" x="426.0" y="228" text-anchor="middle">마감</text><rect class="hit" x="348.0" y="16" width="156.0" height="188" data-tip="마감 · 0건"/><line class="axis" x1="36" x2="504" y1="204" y2="204"/></svg>
+      <p class="note">한 공지에 키워드가 여러 개면 각각 셉니다.</p></div>
+  </section>
+
+  <section class="card table-card">
+    <h2>상세 목록 <span class="pin" id="row-count">2건</span></h2>
+    <div class="tools" role="search"><input type="search" id="q" placeholder="제목 검색" aria-label="제목 검색"><button type="button" data-kw="전체" aria-pressed="false">전체</button><button type="button" data-kw="장학" aria-pressed="false">장학</button><button type="button" data-kw="취업" aria-pressed="false">취업</button><button type="button" data-kw="마감" aria-pressed="false">마감</button></div>
+    <table>
+      <thead><tr><th>등록일</th><th>제목</th><th>키워드</th></tr></thead>
+      <tbody><tr class="row" data-title="2027학년도 1학기 특별전과 시행 안내" data-kws=""><td class="date">12/14(월)</td><td><a href="https://www.cu.ac.kr/plaza/notice/lesson?mode=view&amp;mv_data=aWR4PTE4ODI0NiZzdGFydFBhZ2U9MSZsaXN0Tm89MSZ0YWJsZT1jc19iYnNfZGF0YSZjb2RlPWFjbm90aWNlJnNlYXJjaF9pdGVtPSZzZWFyY2hfb3JkZXI9Jm9yZGVyX2xpc3Q9Jmxpc3Rfc2NhbGU9||" target="_blank" rel="noopener">2027학년도 1학기 특별전과 시행 안내</a> <span class=pin>· 상단 고정</span></td><td>—</td></tr><tr class="row" data-title="2027학년도 1학기 일반전과 시행 안내" data-kws=""><td class="date">12/14(월)</td><td><a href="https://www.cu.ac.kr/plaza/notice/lesson?mode=view&amp;mv_data=aWR4PTE4ODI0NSZzdGFydFBhZ2U9MSZsaXN0Tm89MSZ0YWJsZT1jc19iYnNfZGF0YSZjb2RlPWFjbm90aWNlJnNlYXJjaF9pdGVtPSZzZWFyY2hfb3JkZXI9Jm9yZGVyX2xpc3Q9Jmxpc3Rfc2NhbGU9||" target="_blank" rel="noopener">2027학년도 1학기 일반전과 시행 안내</a> <span class=pin>· 상단 고정</span></td><td>—</td></tr><tr id="no-match" hidden><td class="empty" colspan="3">검색 조건에 맞는 공지가 없습니다.</td></tr></tbody>
+    </table>
+  </section>
+
+  <footer>
+    생성 시각: 2026-12-18 12:25:48<br>
+    출처: 대구가톨릭대학교 학사공지(수업/학적) <a href="https://www.cu.ac.kr/plaza/notice/lesson" target="_blank" rel="noopener">https://www.cu.ac.kr/plaza/notice/lesson</a>
+    · 목록 첫 페이지를 collect.py로 수집한 notices.csv (수집 2026-12-18 12:19)
+  </footer>
+</div></div>
+<div id="tip" role="tooltip"></div>
+<script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+  el.addEventListener('mousemove',e=>{tip.textContent=el.dataset.tip;tip.style.display='block';
+    tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-32)+'px';});
+  el.addEventListener('mouseleave',()=>{tip.style.display='none';});
+});
+// 상세 표 검색·키워드 필터 (검색창이 없는 페이지에서는 아무것도 하지 않음)
+const q=document.getElementById('q');
+if(q){
+  const rows=[...document.querySelectorAll('tr.row')];
+  const kwBtns=[...document.querySelectorAll('.tools button[data-kw]')];
+  const rowCount=document.getElementById('row-count');
+  const noMatch=document.getElementById('no-match');
+  let kw='전체';
+  const apply=()=>{
+    const term=q.value.trim().toLowerCase();
+    let shown=0;
+    rows.forEach(tr=>{
+      const okText=!term||tr.dataset.title.toLowerCase().includes(term);
+      const okKw=kw==='전체'||tr.dataset.kws.split('|').includes(kw);
+      tr.hidden=!(okText&&okKw);
+      if(!tr.hidden)shown++;
+    });
+    kwBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.kw===kw));
+    const filtered=term||kw!=='전체';
+    rowCount.textContent=filtered?`${shown} / ${rows.length}건`:`${rows.length}건`;
+    if(noMatch)noMatch.hidden=!(filtered&&shown===0);
+  };
+  q.addEventListener('input',apply);
+  kwBtns.forEach(b=>b.addEventListener('click',()=>{kw=b.dataset.kw;apply();}));
+  apply();
+}
+</script>
+</body>
+</html>

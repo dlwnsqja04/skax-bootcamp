@@ -1,0 +1,6 @@
+2026-12-18 12:18:41  collect.py  실패  [결과 확인] 수집 결과 0건 (주소가 틀렸거나 페이지 구조가 바뀌었을 수 있음)
+2026-12-18 12:18:50  collect.py  실패  [robots.txt 확인] <urlopen error [Errno 8] nodename nor servname provided, or not known>
+2026-12-18 12:19:04  collect.py  성공  41건
+2026-12-18 12:19:37  report.py  성공  이번 주 공지 2건
+2026-12-18 12:20:03  report.py  성공  이번 주 공지 2건
+2026-12-18 12:25:48  report.py  성공  이번 주 공지 2건

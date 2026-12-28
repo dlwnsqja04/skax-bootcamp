@@ -1,0 +1,785 @@
+:root {
+  --text: #eef3f7;
+  --muted: #a9b7c4;
+  --panel: rgb(13 19 26 / 0.86);
+  --line: rgb(255 255 255 / 0.12);
+  --active: rgb(255 255 255 / 0.14);
+  color: var(--text);
+  background: #000000;
+  color-scheme: dark;
+  font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 15px;
+  user-select: none;
+  word-break: keep-all;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+h1,
+h2,
+p,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+}
+
+.stage {
+  cursor: grab;
+}
+
+.stage[data-korea='true'] {
+  cursor: pointer;
+}
+
+.stage[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.city-loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.city-loading button {
+  text-decoration: underline;
+}
+
+.top {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  pointer-events: none;
+}
+
+.top h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.top time {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+nav,
+.switch,
+.layers,
+.tabs {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--panel);
+  pointer-events: auto;
+}
+
+nav button,
+.switch button,
+.layers button,
+.tabs button {
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+nav button:hover,
+.switch button:hover,
+.layers button:hover,
+.tabs button:hover {
+  color: var(--text);
+}
+
+nav button[aria-current='true'],
+.switch button[aria-pressed='true'],
+.layers button[aria-pressed='true'],
+.tabs button[aria-pressed='true'] {
+  background: var(--active);
+  color: var(--text);
+}
+
+.back {
+  position: fixed;
+  top: 72px;
+  left: 20px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #0b1016;
+  font-weight: 600;
+}
+
+.back:hover {
+  background: #dbe4f0;
+}
+
+/* 새 값을 받지 못한 이유 */
+.alert {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: min(620px, calc(100vw - 24px));
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: #7a1f1c;
+  line-height: 1.5;
+  transform: translateX(-50%);
+}
+
+.legend {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 0.8667rem;
+}
+
+.legend h2 {
+  margin-bottom: 6px;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.legend ul {
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.legend span {
+  margin-left: auto;
+  padding-left: 18px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend i,
+.tip i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+/* 마우스를 따라다니는 시도 정보 */
+.tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 230px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgb(8 13 19 / 0.94);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.tip[data-on='true'] {
+  visibility: visible;
+}
+
+.tip h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.tip .grade {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 8px;
+}
+
+.tip dl {
+  margin: 0;
+}
+
+.tip dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  color: var(--muted);
+}
+
+.tip dl div[data-current='true'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tip dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.panels {
+  position: fixed;
+  top: 124px;
+  right: 20px;
+  bottom: 72px;
+  left: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.panels > .tabs {
+  display: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-height: 100%;
+  border-radius: 12px;
+  background: var(--panel);
+  pointer-events: auto;
+}
+
+.panel header {
+  padding: 16px 16px 12px;
+}
+
+.panel h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.panel .switch {
+  margin: 12px 0 0 -3px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.meta {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.8667rem;
+  line-height: 1.5;
+}
+
+.notice {
+  padding: 0 16px 16px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.rows {
+  min-height: 0;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.rows li > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.rows button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.rows button:enabled:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+
+.rows button[aria-pressed='true'] {
+  background: var(--active);
+}
+
+.rows i,
+.sido i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.rows span {
+  flex: 1;
+  min-width: 0;
+}
+
+.rows b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rows em {
+  min-width: 4.6em;
+  color: var(--muted);
+  font-size: 0.8667rem;
+  font-style: normal;
+  text-align: right;
+}
+
+footer {
+  position: fixed;
+  right: 20px;
+  bottom: 16px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  pointer-events: none;
+}
+
+footer small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-shadow: 0 0 4px #000000;
+}
+
+.layers {
+  flex: none;
+}
+
+/* 3D 위에 뜨는 이름표 */
+.sido,
+.value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgb(8 13 19 / 0.8);
+  color: var(--text);
+  font-size: 0.8667rem;
+  white-space: nowrap;
+}
+
+div.sido {
+  pointer-events: none;
+}
+
+.sido b,
+.value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sido[data-enter='true'] {
+  pointer-events: auto;
+  background: #ffffff;
+  color: #0b1016;
+  font-weight: 600;
+}
+
+.sido[data-enter='true'] {
+  position: relative;
+  bottom: 26px;
+}
+
+/* 이름표가 대구를 가리지 않게 위로 띄우고 꼬리로 가리킨다 */
+.sido[data-enter='true']::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 5px solid transparent;
+  border-top-color: #ffffff;
+  transform: translateX(-50%);
+  content: '';
+}
+
+.value {
+  border-bottom: 2px solid var(--grade);
+}
+
+.value span {
+  font-weight: 400;
+}
+
+.district {
+  color: #d5e0ea;
+  font-size: 0.9333rem;
+  text-shadow: 0 0 3px #000000, 0 0 6px #000000;
+  white-space: nowrap;
+}
+
+.rows span small {
+  margin-left: 7px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.toggles {
+  position: fixed;
+  top: 72px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+}
+
+.toggles button {
+  padding: 9px 16px;
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.toggles button:enabled:hover {
+  background: #232c37;
+}
+
+.toggles button[aria-pressed='true'],
+.toggles button[aria-pressed='true']:hover {
+  background: #ffd93b;
+  color: #17130a;
+}
+
+.toggles button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.district[data-zone='true'] {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgb(8 12 18 / 0.86);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* 구 정보 */
+.zone-panel {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.zone-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+}
+
+.zone-panel h2 {
+  font-size: 1.3333rem;
+}
+
+.zone-panel h3 {
+  margin: 20px 0 2px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.zone-panel .meta {
+  margin-top: 0;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px -6px -6px 0;
+  border-radius: 8px;
+}
+
+.close:hover {
+  background: var(--active);
+}
+
+.facts {
+  margin: 14px 0 0;
+}
+
+.facts div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 0 auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.facts i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.trend {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  overflow: visible;
+  touch-action: none;
+}
+
+.trend text {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend .mark {
+  fill: var(--text);
+  stroke: #0d131a;
+  stroke-width: 4px;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* CCTV 영상 창 */
+.cctv-window {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 40;
+  width: min(680px, calc(100vw - 24px));
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0d131a;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 0.6);
+  transform: translate(-50%, -50%);
+}
+
+.cctv-window header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px 12px;
+}
+
+.cctv-window h2 {
+  font-size: 1.1333rem;
+  font-weight: 600;
+}
+
+.cctv-window header p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.8667rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cctv-window .close {
+  flex: none;
+  margin: -4px -6px 0 0;
+}
+
+.screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+}
+
+.screen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.screen p {
+  position: relative;
+  max-width: 34em;
+  padding: 0 24px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .top {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .top h1 {
+    font-size: 1.0625rem;
+  }
+
+  .top time {
+    font-size: 0.8rem;
+  }
+
+  nav {
+    order: 3;
+  }
+
+  .back {
+    top: 100px;
+    left: 12px;
+  }
+
+  .toggles {
+    top: 100px;
+    right: 12px;
+  }
+
+  /* 구를 고르면 그 구의 정보만 보여 준다 */
+  .panels[data-zone='true'] {
+    height: 44vh;
+  }
+
+  .panels[data-zone='true'] > :not(.zone-panel) {
+    display: none !important;
+  }
+
+  .panels {
+    top: auto;
+    right: 12px;
+    bottom: 124px;
+    left: 12px;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    height: 36vh;
+  }
+
+  .panels[data-daegu='true'] > .tabs {
+    display: flex;
+    flex: none;
+  }
+
+  .panel {
+    width: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .panel .rows {
+    overflow: visible;
+  }
+
+  .panels[data-tab='air'] .panel[aria-label='CCTV'],
+  .panels[data-tab='cctv'] .panel[aria-label='대기질'] {
+    display: none;
+  }
+
+  .panels[data-daegu='false'] {
+    bottom: 60px;
+    height: 28vh;
+  }
+
+  .sido {
+    gap: 4px;
+    padding: 1px 5px;
+    font-size: 0.7333rem;
+  }
+
+  .legend {
+    top: 100px;
+    right: 12px;
+    bottom: auto;
+    font-size: 0.7333rem;
+  }
+
+  footer {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* 밝은 대구 지도 위에서도 글씨가 읽히게 한다 */
+[data-stage='daegu'] > :is(h1, time, small) {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgb(8 12 18 / 0.82);
+  color: #e4e9f0;
+}
+
+/* 알림이 버튼을 가려도 버튼은 눌린다 */
+.alert {
+  pointer-events: none;
+}

@@ -1,0 +1,344 @@
+:root {
+  --ink: #10172b;
+  --muted: #4d566e;
+  color: var(--ink);
+  background: #ffffff;
+  font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  word-break: keep-all;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* 3D 화면: 상하좌우로 끌면 자동차가 돈다 */
+.stage {
+  position: fixed;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage[data-hovering='true'] {
+  cursor: pointer;
+}
+
+.stage[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+/* 문구가 드래그를 막지 않게 한다 */
+main {
+  position: relative;
+  pointer-events: none;
+}
+
+/* 구역 5개를 같은 자리에 겹쳐 두고 지금 구역의 글만 보여 준다 */
+.section {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease-in, transform 0.3s ease-in;
+}
+
+.section[data-place='before'] {
+  transform: translateY(-48px);
+}
+
+.section[data-place='after'] {
+  transform: translateY(48px);
+}
+
+/* 새 글은 앞의 글이 사라지고 제품이 자리를 잡을 때 나타난다 */
+.section[data-place='current'] {
+  opacity: 1;
+  transition: opacity 0.6s ease-out 0.75s, transform 0.6s ease-out 0.75s;
+}
+
+.pin {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  align-items: flex-start;
+  justify-content: center;
+  height: 100svh;
+  padding: 0 7vw;
+}
+
+.pin h1,
+.pin h2,
+.pin p {
+  max-width: min(27vw, 400px);
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6.4vw, 6.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.pin h2 {
+  font-size: clamp(2.25rem, 4.6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.18;
+  white-space: pre-line;
+}
+
+p {
+  color: var(--muted);
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+
+.pin p {
+  margin-top: 20px;
+}
+
+.pin a {
+  color: inherit;
+  pointer-events: auto;
+}
+
+.pin small {
+  max-width: min(27vw, 400px);
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* 불러오기 진행률: 화면 한가운데 */
+.loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(280px, 80vw);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.loading strong {
+  font-size: 3rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.loading .bar {
+  height: 6px;
+  margin: 12px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e4e7ee;
+}
+
+.loading .bar div {
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+
+.loading p {
+  font-size: 1rem;
+}
+
+.loading button {
+  margin-top: 16px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* HTML 오버레이: 3D 화면 위에 겹치고, 마우스 입력은 아래로 통과시킨다 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* 물결: 세 겹이 차례로 퍼진다. 떠나면 바로 끊지 않고 0.9초 동안 잔상으로 흐려진다 */
+.ripples {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.9s ease-out, visibility 0s 0.9s;
+}
+
+.spot[data-active='true'] .ripples {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.1s;
+}
+
+.ripples span {
+  position: absolute;
+  top: -70px;
+  left: -70px;
+  width: 140px;
+  height: 140px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: 0 0 0 1px rgb(16 23 43 / 0.45), inset 0 0 0 1px rgb(16 23 43 / 0.45);
+  animation: ripple 1.8s ease-out infinite;
+}
+
+.ripples span:nth-child(2) {
+  animation-delay: -0.6s;
+}
+
+.ripples span:nth-child(3) {
+  animation-delay: -1.2s;
+}
+
+@keyframes ripple {
+  from {
+    opacity: 1;
+    transform: scale(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.card {
+  position: absolute;
+  width: min(300px, calc(100vw - 32px));
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.72);
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.spot[data-active='true'] {
+  z-index: 1;
+}
+
+.spot[data-active='true'] .card {
+  opacity: 1;
+  transform: none;
+}
+
+.card h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.card p {
+  margin-top: 6px;
+  color: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* 색상 버튼: 색상 구역의 설명 아래에 놓는다 */
+.colors {
+  display: flex;
+  gap: 6px;
+  margin: 24px 0 0 -10px;
+  pointer-events: auto;
+}
+
+.colors button {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 68px;
+  padding: 10px 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.colors button::before {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  content: '';
+  transition: box-shadow 0.2s;
+}
+
+.colors button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.colors button[aria-pressed='true']::before {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15), 0 0 0 3px #ffffff, 0 0 0 5px var(--ink);
+}
+
+.colors button:focus-visible {
+  border-radius: 10px;
+  outline: 2px solid var(--ink);
+}
+
+/* 세로 화면: 제품은 위, 문구는 아래 */
+@media (max-aspect-ratio: 1/1) {
+  /* 클로즈업에서도 글이 읽히도록 글 뒤를 흰색으로 받친다 */
+  .stage::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 57%, #ffffff 65%);
+    content: '';
+    pointer-events: none;
+  }
+
+  .pin {
+    justify-content: flex-end;
+    padding-bottom: 56px;
+  }
+
+  .pin h1,
+  .pin h2,
+  .pin p {
+    max-width: min(100%, 520px);
+  }
+
+  .pin small {
+    max-width: none;
+  }
+
+  h1 {
+    font-size: min(20vw, 14vh);
+  }
+
+  .pin p {
+    margin-top: 12px;
+  }
+}

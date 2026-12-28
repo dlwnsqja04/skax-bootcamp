@@ -1,0 +1,276 @@
+:root {
+  --ink: #10172b;
+  --muted: #4d566e;
+  color: var(--ink);
+  background: #ffffff;
+  font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  word-break: keep-all;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* 3D 화면: 뒤에 고정하고, 좌우 드래그는 회전, 위아래 터치는 스크롤로 쓴다 */
+.stage {
+  position: fixed;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+}
+
+/* 문구가 드래그를 막지 않게 한다 */
+main {
+  position: relative;
+  pointer-events: none;
+}
+
+.section {
+  height: 190vh;
+  height: 190svh;
+}
+
+.section:last-child {
+  height: 100vh;
+  height: 100svh;
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  align-items: flex-start;
+  justify-content: center;
+  height: 100svh;
+  padding: 0 7vw;
+}
+
+h1,
+h2,
+.pin p {
+  max-width: min(32vw, 440px);
+}
+
+h1 {
+  font-size: clamp(3rem, 9vw, 9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+h2 {
+  font-size: clamp(2.25rem, 4.6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.18;
+  white-space: pre-line;
+}
+
+p {
+  color: var(--muted);
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+
+.pin p {
+  margin-top: 20px;
+}
+
+.pin a {
+  color: inherit;
+  pointer-events: auto;
+}
+
+.pin small {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* 불러오기 진행률: 화면 한가운데 */
+.loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(280px, 80vw);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.loading strong {
+  font-size: 3rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.loading .bar {
+  height: 6px;
+  margin: 12px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e4e7ee;
+}
+
+.loading .bar div {
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+
+.loading p {
+  font-size: 1rem;
+}
+
+.loading button {
+  margin-top: 16px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.colors {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  padding: 6px;
+  border: 1px solid #dfe3ec;
+  border-radius: 999px;
+  background: #ffffff;
+  transform: translateX(-50%);
+}
+
+.colors button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  place-items: center;
+}
+
+.colors button::before {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  content: '';
+}
+
+.colors button[aria-pressed='true']::before {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px var(--ink);
+}
+
+.colors button:focus-visible {
+  outline: 2px solid var(--ink);
+}
+
+/* 세로 화면: 제품은 위, 문구는 아래 */
+@media (max-aspect-ratio: 1/1) {
+  /* 클로즈업에서도 글이 읽히도록 글 뒤를 흰색으로 받친다 */
+  .stage::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 57%, #ffffff 65%);
+    content: '';
+    pointer-events: none;
+  }
+
+  .pin {
+    justify-content: flex-end;
+    padding-bottom: 116px;
+  }
+
+  h1,
+  h2,
+  .pin p {
+    max-width: min(100%, 520px);
+  }
+
+  h1 {
+    font-size: min(20vw, 14vh);
+  }
+
+  .pin p {
+    margin-top: 12px;
+  }
+}
+
+/* 섹션이 넘어갈 때 제품과 겹치는 문구를 흐리게 한다(지원하는 브라우저에서만) */
+@supports (animation-timeline: view()) {
+  .section {
+    view-timeline: --section;
+  }
+
+  .pin {
+    animation: pass linear both;
+    animation-timeline: --section;
+  }
+
+  @keyframes pass {
+    entry 50% {
+      opacity: 0;
+    }
+    entry 95% {
+      opacity: 1;
+    }
+    exit 5% {
+      opacity: 1;
+    }
+    exit 45% {
+      opacity: 0;
+    }
+  }
+
+  /* 세로 화면은 글이 제품 위를 지나가므로 더 빨리 흐리게 한다 */
+  @media (max-aspect-ratio: 1/1) {
+    .pin {
+      animation-name: pass-quick;
+    }
+  }
+
+  @keyframes pass-quick {
+    entry 80% {
+      opacity: 0;
+    }
+    entry 98% {
+      opacity: 1;
+    }
+    exit 2% {
+      opacity: 1;
+    }
+    exit 16% {
+      opacity: 0;
+    }
+  }
+}
